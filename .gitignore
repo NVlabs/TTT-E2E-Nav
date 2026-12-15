@@ -1,0 +1,14 @@
+# Local Python environment and caches
+/.venv/
+/.cache/
+/.pytest_cache/
+__pycache__/
+.env
+
+# Setup, training, and evaluation outputs
+/*.sqsh
+/datasets/
+/checkpoints/
+/runs/
+/submitit_logs/
+/wandb/

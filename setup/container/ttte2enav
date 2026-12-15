@@ -1,0 +1,80 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+set -eu
+
+readonly model_prefix=/opt/envs/model
+readonly model_system_prefix=/opt/envs/model-system
+readonly pirlnav_prefix=/opt/envs/pirlnav
+readonly habitat_web_prefix=/opt/envs/habitat-web
+: "${TTTE2ENAV_REPO_ROOT:?Set TTTE2ENAV_REPO_ROOT to the mounted repository}"
+case "${TTTE2ENAV_REPO_ROOT}" in
+  /*) ;;
+  *) echo "TTTE2ENAV_REPO_ROOT must be an absolute path" >&2; exit 2 ;;
+esac
+if [ ! -r "${TTTE2ENAV_REPO_ROOT}/ttte2enav/__init__.py" ]; then
+  echo "Invalid TTTE2ENAV_REPO_ROOT: ${TTTE2ENAV_REPO_ROOT}; mount the repository containing ttte2enav" >&2
+  exit 2
+fi
+readonly repo_root="$(cd -- "${TTTE2ENAV_REPO_ROOT}" && pwd -P)"
+export TTTE2ENAV_REPO_ROOT="${repo_root}"
+export PIRLNAV_PYTHON="${pirlnav_prefix}/bin/python"
+export HABITAT_WEB_PYTHON="${habitat_web_prefix}/bin/python"
+
+usage() {
+  echo "usage: ttte2enav {model|hm3d-simulator|mp3d-simulator} COMMAND [ARG...]" >&2
+  exit 2
+}
+
+environment_name="${1:-}"
+[ "$#" -ge 2 ] || usage
+shift
+case "${environment_name}" in
+  model)
+    export PATH="${model_prefix}/bin:${model_system_prefix}/bin:/usr/local/cuda/bin:/usr/local/bin:/usr/bin:/bin"
+    export LD_LIBRARY_PATH="${model_system_prefix}/lib:/usr/local/nvidia/lib:/usr/local/nvidia/lib64"
+    export CUDA_HOME="${model_system_prefix}"
+    ;;
+  hm3d-simulator)
+    export PATH="${pirlnav_prefix}/bin:/usr/local/cuda/bin:/usr/local/bin:/usr/bin:/bin"
+    export LD_LIBRARY_PATH="${pirlnav_prefix}/lib:/usr/local/nvidia/lib:/usr/local/nvidia/lib64"
+    ;;
+  mp3d-simulator)
+    export PATH="${habitat_web_prefix}/bin:/usr/local/cuda/bin:/usr/local/bin:/usr/bin:/bin"
+    export LD_LIBRARY_PATH="${habitat_web_prefix}/lib:/usr/local/nvidia/lib:/usr/local/nvidia/lib64"
+    ;;
+  *) usage ;;
+esac
+if [ -n "${TTTE2ENAV_HOST_SLURM_BIN_DIR:-}" ]; then
+  host_slurm_bin_dir="${TTTE2ENAV_HOST_SLURM_BIN_DIR}"
+  if [ ! -x "${host_slurm_bin_dir}/scontrol" ]; then
+    echo "Host scontrol is not executable: ${host_slurm_bin_dir}/scontrol" >&2
+    exit 2
+  fi
+  export PATH="${host_slurm_bin_dir}:${PATH}"
+  if [ -n "${TTTE2ENAV_HOST_SLURM_LIB_DIRS:-}" ]; then
+    export LD_LIBRARY_PATH="${TTTE2ENAV_HOST_SLURM_LIB_DIRS}:${LD_LIBRARY_PATH}"
+  fi
+  if [ -n "${TTTE2ENAV_HOST_SLURM_CONF:-}" ]; then
+    if [ ! -r "${TTTE2ENAV_HOST_SLURM_CONF}" ]; then
+      echo "Host Slurm config is not readable: ${TTTE2ENAV_HOST_SLURM_CONF}" >&2
+      exit 2
+    fi
+    export SLURM_CONF="${TTTE2ENAV_HOST_SLURM_CONF}"
+  fi
+  if [ -n "${SLURM_JOB_ID:-}" ] && [ "${SLURM_PROCID:-0}" = 0 ]; then
+    scontrol show job "${SLURM_JOB_ID}" >/dev/null || {
+      echo "Container cannot query Slurm job ${SLURM_JOB_ID}" >&2
+      exit 2
+    }
+  fi
+fi
+if [ -n "${TTTE2ENAV_EGL_RUNTIME:-}" ]; then
+  export LD_LIBRARY_PATH="${TTTE2ENAV_EGL_RUNTIME}:${LD_LIBRARY_PATH}"
+  export __EGL_VENDOR_LIBRARY_FILENAMES="${TTTE2ENAV_EGL_RUNTIME}/10_nvidia.json"
+fi
+export PYTHONPATH="${repo_root}"
+export PYTHONNOUSERSITE=1
+cd -- "${repo_root}"
+exec "$@"

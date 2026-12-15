@@ -1,0 +1,20 @@
+# @package _global_
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+operation: rollout
+checkpoint: null
+run_dir: ???
+node_indices: null  # null submits all nodes with unfinished streams.
+
+dataset:
+  annotation_root: ${deploy.dataset_root}/${dataset.name}/annotations
+  scene_root: ${deploy.dataset_root}/${dataset.name}/scenes
+
+episode_stream:
+  batch_size: 6
+  first_n_streams: null  # null means the full inventory.
+
+trajectory_gd:
+  lr: 1.0
+  suffix_layers: 9

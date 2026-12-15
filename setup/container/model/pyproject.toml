@@ -1,0 +1,138 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+[build-system]
+requires = ["setuptools>=75,<81", "wheel>=0.44,<1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ttte2enav"
+version = "0.3.1"
+description = "TTTE2ENav training and evaluation environment"
+requires-python = ">=3.10,<3.11"
+license = { text = "Apache-2.0" }
+
+dependencies = [
+  "accelerate==1.4.0",
+  "anyio>=3.7,<5",
+  "azure-core==1.28.0",
+  "azure-identity==1.13.0",
+  "azure-storage-blob==12.17.0",
+  "coloredlogs>=15.0.1,<16",
+  "diffusers==0.33.1",
+  "distro==1.9.0",
+  "docstring-parser==0.16",
+  "einops==0.8.1",
+  "fastapi>=0.110,<0.111",
+  "filelock>=3.12,<4",
+  "fsspec>=2024.6.0,<2025.0.0",
+  "ftfy==6.3.1",
+  "gpustat>=1.1.1,<2",
+  "gunicorn>=22.0.0,<23",
+  "gym>=0.22.0,<=0.26.2",
+  "gym-notices>=0.0.8,<0.1",
+  "gymnasium==0.29.1",
+  "hf-xet==1.1.5",
+  "httpx>=0.25.2,<0.27",
+  "huggingface-hub==0.33.4",
+  "hydra-core>=1.3,<1.4",
+  "idna-ssl==1.1.0",
+  "imageio>=2.22,<2.33",
+  "imageio-ffmpeg>=0.6.0,<0.7",
+  "ipdb>=0.13.13,<0.14",
+  "isodate==0.6.1",
+  "jmespath==1.0.1",
+  "jsonschema>=4.18,<4.25",
+  "jsonschema-specifications>=2023.12.1,<2026.0.0",
+  "llvmlite==0.42.0",
+  "markdown-it-py==3.0.0",
+  "msal==1.23.0",
+  "msal-extensions==1.0.0",
+  "msgpack-numpy>=0.4.8,<0.5",
+  "numba==0.59.1",
+  "numpy==1.26.0",
+  "nvsmi>=0.4.2,<0.5",
+  "open3d==0.19.0",
+  "openai==1.29.0",
+  "opencv-python-headless==4.9.0.80",
+  "packaging==23.0",
+  "pandas==2.3.1",
+  "pillow==11.0.0",
+  "portalocker>=2.7.0,<3",
+  "propcache>=0.3.2,<0.4",
+  "psutil>=5.9.8,<6",
+  "pyarrow==21.0.0",
+  "pydantic>=2.11.0,<2.12",
+  "python-dateutil>=2.9.0,<3",
+  "python-multipart>=0.0.9,<0.1",
+  "pyyaml==6.0.1",
+  "ray==2.47.1",
+  "referencing>=0.36.2,<0.37",
+  "requests>=2.32.3,<3",
+  "rich>=14.0.0,<15",
+  "rpds-py>=0.18,<0.27",
+  "s3transfer==0.6.1",
+  "safetensors==0.5.3",
+  "scipy==1.13.1",
+  "sentry-sdk>=2.33.0,<3",
+  "setproctitle>=1.3.6,<2",
+  "sniffio>=1.3.1,<2",
+  "starlette>=0.36,<0.38",
+
+  "submitit==1.5.4",
+  "sympy==1.13.1",
+  "tabulate==0.9.0",
+  "tensorboard==2.20.0",
+  "termcolor>=3.1.0,<4",
+  "tokenizers==0.21.2",
+  "tomli>=2.0.1,<3",
+  "tqdm==4.67.1",
+  "transformers==4.51.0",
+  "typing-extensions>=4.8,<5",
+  "tyro==0.9.26",
+  "uvicorn>=0.29.0,<0.31",
+  "wandb==0.20.0",
+  "watchdog>=3.0.0,<5",
+]
+
+[dependency-groups]
+# NVIDIA documents A100 as sm_80 and H100 as sm_90.
+# Both use this CUDA 12.4 stack. https://developer.nvidia.com/cuda/gpus
+gpu = [
+  "decord==0.6.0",
+  "deepspeed==0.16.7",
+  # Upstream wheel for Python 3.10, CUDA 12, and PyTorch 2.5 with sm_80 and sm_90 kernels.
+  "flash-attn @ https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.4.post1/flash_attn-2.7.4.post1%2Bcu12torch2.5cxx11abiFALSE-cp310-cp310-linux_x86_64.whl",
+  "ninja==1.11.1.4",
+  # https://pytorch.org/get-started/previous-versions/ specifies this
+  # torch/vision/audio trio and the cu124 wheel index for PyTorch 2.5.1.
+  "torch==2.5.1",
+  "torchaudio==2.5.1",
+  "torchcodec==0.1.0",
+  "torchvision==0.20.1",
+  "triton==3.1.0",
+]
+dev = [
+  "coverage>=7.5,<8",
+  "pytest>=7.3.1,<8",
+  "pytest-cov>=4.1.0,<5",
+  "pytest-timeout>=2.4.0,<3",
+]
+
+[tool.uv]
+default-groups = ["dev"]
+
+# https://docs.astral.sh/uv/concepts/projects/config/ documents
+# match-runtime specifically for extension builds such as DeepSpeed.
+[tool.uv.extra-build-dependencies]
+deepspeed = [{ requirement = "torch", match-runtime = true }]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu124" }
+torchvision = { index = "pytorch-cu124" }
+torchaudio = { index = "pytorch-cu124" }
+
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true

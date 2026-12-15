@@ -1,0 +1,17 @@
+# @package _global_
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+defaults:
+  - /train
+  - _self_
+
+slurm_name: train_ttt
+
+training:
+  run_name: train_ttt
+  ttt_fast_weight_mode: parallel_mlp
+  ttt_parallel_gate_init: 0.3
+  ttt_inner_lr_init: 0.1
+  ttt_inner_lr: 1.0
+  ttt_inner_lr_warmup_steps: 250

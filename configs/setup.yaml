@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+defaults:
+  - deploy: site
+  - _self_
+  - override hydra/job_logging: disabled
+  - override hydra/hydra_logging: disabled
+
+operation: ???
+launcher: local
+image: ${deploy.image}
+egl_dir: ${oc.select:deploy.egl_dir,null}
+dataset_root: ${oc.select:deploy.dataset_root,./datasets}
+
+image_build:
+  cpus: 32
+  memory: 128G
+  timeout_min: 240
+
+hydra:
+  run:
+    dir: .
+  output_subdir: null

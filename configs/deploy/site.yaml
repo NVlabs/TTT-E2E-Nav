@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+# Set the paths and Slurm resources for your site. Relative paths use the checkout.
+dataset_root: ./datasets
+checkpoint_root: ./checkpoints
+hf_home: ./.cache/huggingface
+log_root: ./submitit_logs
+
+image: ./ttte2enav.sqsh
+egl_dir: null
+account: null
+partition: null
+build_partition: null
+gpus_per_node: 8
+cpus_per_gpu: 16
+memory: '0'
+timeout_min: 240
+
+requeue:
+  signal_delay_s: 300
+  save_before_timeout_min: 0
+  max_num_timeout: 0
+  environment: {}
+  mounts: []

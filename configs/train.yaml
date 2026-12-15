@@ -1,0 +1,71 @@
+# @package _global_
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+operation: train
+nodes: 8
+
+wandb:
+  entity: ""
+  project: ttte2enav
+
+training:
+  output_dir: ${deploy.checkpoint_root}/${training.run_name}
+  bc_datasets:
+    - name: pirlnav
+      root: ${deploy.dataset_root}/hm3d-v1/bc_dataset
+    - name: habitat-web
+      root: ${deploy.dataset_root}/mp3d/bc_dataset
+  base_model: Qwen/Qwen2.5-VL-3B-Instruct
+  model_max_length: 128000
+  max_position_embeddings: 128000
+  tune_mm_vision: true
+  tune_mm_mlp: true
+  tune_mm_llm: true
+  ttt_suffix_layers: 9
+  ttt_inner_max_grad_norm: 1.0
+  sliding_window_size: 8
+  ttt_mini_batch_size: 8
+  bc_block_size: 48
+  bc_vision_block_size: 32
+  bc_data_split_manifest: assets/bc_data_split/val.json
+  bc_data_max_segment_turns: 500
+  bc_data_episodes_per_sequence: 4
+  data_seed: 42
+  seed: 42
+  bc_sort_buffer_size: 8192
+  dataloader_num_workers: 2
+  dataloader_prefetch_factor: 1
+  dataloader_persistent_workers: false
+  min_pixels: 3136
+  max_pixels: 117600
+  learning_rate: 3e-5
+  vision_tower_lr: 3e-5
+  weight_decay: 0.0
+  warmup_ratio: 0.1
+  lr_scheduler_type: cosine_with_min_lr
+  lr_scheduler_kwargs:
+    min_lr: 3e-6
+  max_grad_norm: 1.0
+  num_train_epochs: 1
+  max_steps: 2500
+  stop_after_steps: 1800
+  do_train: true
+  bf16: true
+  tf32: true
+  gradient_checkpointing: true
+  gradient_checkpointing_kwargs:
+    use_reentrant: false
+  vision_checkpoint_offload_cpu: true
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 1
+  ddp_find_unused_parameters: false
+  deepspeed: configs/deepspeed/zero2.json
+  eval_strategy: steps
+  eval_steps: 100
+  per_device_eval_batch_size: 1
+  save_strategy: steps
+  save_steps: 100
+  save_total_limit: 5
+  logging_steps: 1
+  report_to: []

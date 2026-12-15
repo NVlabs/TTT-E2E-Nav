@@ -1,0 +1,12 @@
+# @package _global_
+# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+defaults:
+  - /eval
+  - _self_
+
+dataset:
+  name: hm3d-v1
+inventory_path: assets/eval_episode_streams/hm3d_v1_val/EPISODE_STREAMS_448.json
+nodes: 12
