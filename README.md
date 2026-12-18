@@ -1,5 +1,7 @@
 # End-to-End Test-Time Training for Object Navigation
 
+[**Paper**](https://arxiv.org/abs/2612.27496) · [**Setup**](#setup) · [**Training**](#training) · [**Evaluation**](#evaluation) · [**Citation**](#citation)
+
 ## Introduction
 
 TTT-E2E Nav studies Object Navigation from the perspective of continual learning at test time.
@@ -105,3 +107,17 @@ Third-party code and components are described in
 ## Contributing
 
 This project is currently not accepting contributions.
+
+## Citation
+
+```bibtex
+@misc{li2026endtoendtesttimetrainingobject,
+  title         = {End-to-End Test-Time Training for Object Navigation},
+  author        = {Xinhao Li and Hanrong Ye and Yukang Chen and Pavlo Molchanov and Jan Kautz and Sifei Liu},
+  year          = {2026},
+  eprint        = {2612.27496},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.27496}
+}
+```
